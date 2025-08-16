@@ -31,24 +31,43 @@ def get_current_user(
 ) -> User:
     """Get current authenticated user"""
     token = credentials.credentials
-    user_id = verify_token(token)
+    payload = verify_token(token)
     
-    if user_id is None:
+    if payload is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid authentication credentials",
             headers={"WWW-Authenticate": "Bearer"},
         )
     
-    user = db.query(User).filter(User.id == user_id).first()
-    if user is None:
+    user_id = payload.get("sub")
+    if user_id is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User not found",
+            detail="Invalid token payload",
             headers={"WWW-Authenticate": "Bearer"},
         )
     
-    return user
+    # Direct mock DB access
+    if hasattr(db, 'db') and hasattr(db.db, 'users'):
+        user = db.db.users.get(int(user_id))
+        if user is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="User not found",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        return user
+    else:
+        # Fallback for SQLAlchemy
+        user = db.query(User).filter(User.id == user_id).first()
+        if user is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="User not found",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        return user
 
 
 @router.post("/register", response_model=UserResponse)
@@ -78,7 +97,15 @@ async def login(user_credentials: UserLogin, db: Session = Depends(get_db)):
             headers={"WWW-Authenticate": "Bearer"},
         )
     
-    if not user.is_active:
+    # Handle both dict and SQLAlchemy objects
+    if isinstance(user, dict):
+        is_active = user.get("is_active", True)
+        user_id = user.get("id")
+    else:
+        is_active = user.is_active
+        user_id = user.id
+    
+    if not is_active:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Account is deactivated"
@@ -87,7 +114,7 @@ async def login(user_credentials: UserLogin, db: Session = Depends(get_db)):
     # Create access token
     access_token_expires = timedelta(minutes=30)
     access_token = create_access_token(
-        data={"sub": str(user.id)}, 
+        data={"sub": str(user_id)}, 
         expires_delta=access_token_expires
     )
     
@@ -101,7 +128,11 @@ async def login(user_credentials: UserLogin, db: Session = Depends(get_db)):
 @router.get("/me", response_model=UserResponse)
 async def get_current_user_info(current_user: User = Depends(get_current_user)):
     """Get current user information"""
-    return UserResponse.from_orm(current_user)
+    # Handle both dict and SQLAlchemy objects
+    if isinstance(current_user, dict):
+        return UserResponse(**current_user)
+    else:
+        return UserResponse.from_orm(current_user)
 
 
 @router.put("/me", response_model=UserResponse)
