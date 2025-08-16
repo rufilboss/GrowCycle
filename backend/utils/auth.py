@@ -52,60 +52,63 @@ def get_current_user_id(token: str) -> Optional[int]:
 
 def authenticate_user(email: str, password: str, db) -> Optional[dict]:
     """Authenticate a user with email and password"""
-    from models.user import User
-    
-    user = db.query(User).filter(User.email == email).first()
+    # For mock database, we need to handle dict objects
+    user = get_user_by_email(email, db)
     if not user:
         return None
-    if not verify_password(password, user.hashed_password):
+    
+    # Handle both dict and SQLAlchemy objects
+    if isinstance(user, dict):
+        hashed_password = user.get("hashed_password")
+    else:
+        hashed_password = user.hashed_password
+    
+    if not verify_password(password, hashed_password):
         return None
+    
     return user
 
 
 def get_user_by_email(email: str, db) -> Optional[dict]:
     """Get user by email"""
-    from models.user import User
-    
-    return db.query(User).filter(User.email == email).first()
+    # For mock database, search in the users dict
+    if hasattr(db, 'db') and hasattr(db.db, 'users'):
+        for user in db.db.users.values():
+            if user.get("email") == email:
+                return user
+    return None
 
 
 def get_user_by_username(username: str, db) -> Optional[dict]:
     """Get user by username"""
-    from models.user import User
-    
-    return db.query(User).filter(User.username == username).first()
+    # For mock database, search in the users dict
+    if hasattr(db, 'db') and hasattr(db.db, 'users'):
+        for user in db.db.users.values():
+            if user.get("username") == username:
+                return user
+    return None
 
 
 def create_user(user_data: dict, db) -> dict:
     """Create a new user"""
-    from models.user import User
-    
-    # Check if user already exists
-    if get_user_by_email(user_data["email"], db):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Email already registered"
-        )
-    
-    if get_user_by_username(user_data["username"], db):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Username already taken"
-        )
-    
-    # Hash password
-    hashed_password = get_password_hash(user_data["password"])
-    
-    # Create user
-    db_user = User(
-        email=user_data["email"],
-        username=user_data["username"],
-        full_name=user_data["full_name"],
-        hashed_password=hashed_password
-    )
-    
-    db.add(db_user)
-    db.commit()
-    db.refresh(db_user)
-    
-    return db_user 
+    # For mock database, add to users dict
+    if hasattr(db, 'db') and hasattr(db.db, 'users'):
+        user_id = db.db.user_id_counter
+        user = {
+            "id": user_id,
+            "email": user_data["email"],
+            "username": user_data["username"],
+            "full_name": user_data["full_name"],
+            "hashed_password": get_password_hash(user_data["password"]),
+            "is_active": True,
+            "is_verified": True,
+            "bio": "",
+            "timezone": "UTC",
+            "notification_preferences": "{}",
+            "created_at": datetime.now(),
+            "updated_at": datetime.now()
+        }
+        db.db.users[user_id] = user
+        db.db.user_id_counter += 1
+        return user
+    return None 

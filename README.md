@@ -1,12 +1,12 @@
 # 🌱 GrowCycle
 
 **Personal Productivity Tracking & Growth System**
-
 A comprehensive web application that helps users create, track, and optimize their personal productivity systems with advanced analytics, notifications, and a digital whiteboard.
 
 ## 🎯 **Features**
 
 ### **Core Functionality**
+
 - ✅ **Multiple Systems** - Create and manage different productivity systems
 - ✅ **Timetable Interface** - Visual timeline with start/end times for tasks
 - ✅ **Progress Tracking** - Monitor daily, weekly, monthly, and yearly progress
@@ -15,6 +15,7 @@ A comprehensive web application that helps users create, track, and optimize the
 - ✅ **Email Reports** - Automated weekly, monthly, yearly summaries
 
 ### **Special Features**
+
 - 🎨 **Digital Whiteboard** - Visual workspace for notes, quotes, and ideas
 - 🔄 **Cycle Visualization** - Circular display of daily life cycles
 - 🏆 **Achievement Tracking** - Gamification and milestone recognition
@@ -23,6 +24,7 @@ A comprehensive web application that helps users create, track, and optimize the
 ## 🏗️ **Architecture**
 
 ### **Backend (FastAPI)**
+
 - **Framework**: FastAPI with async support
 - **Database**: PostgreSQL with SQLAlchemy ORM
 - **Authentication**: JWT tokens with bcrypt

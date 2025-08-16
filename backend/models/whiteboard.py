@@ -34,7 +34,7 @@ class WhiteboardItem(Base):
     is_archived = Column(Boolean, default=False)
     
     # Additional data
-    metadata = Column(JSON, default={})  # Flexible additional properties
+    meta_data = Column(JSON, default={})  # Flexible additional properties (renamed from metadata)
     
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now())

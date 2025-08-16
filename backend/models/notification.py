@@ -26,7 +26,7 @@ class Notification(Base):
     scheduled_for = Column(DateTime(timezone=True), nullable=True)
     
     # Additional data
-    metadata = Column(JSON, default={})  # Related task, system, etc.
+    meta_data = Column(JSON, default={})  # Related task, system, etc. (renamed from metadata)
     
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now())

@@ -1,41 +1,50 @@
-from sqlalchemy import create_engine
+# For development, we're using mock database only
+from utils.mock_db import get_mock_db
+
+# Create base class for models (for future use)
 from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
-from utils.config import settings
-
-# Create database engine
-engine = create_engine(
-    settings.DATABASE_URL,
-    pool_pre_ping=True,
-    echo=settings.DEBUG
-)
-
-# Create session factory
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
-# Create base class for models
 Base = declarative_base()
 
 
 def get_db():
-    """Dependency to get database session"""
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+    """Dependency to get database session - uses mock for now"""
+    # For development, use mock database
+    return get_mock_db()
+    
+    # Uncomment when ready for real database:
+    # from sqlalchemy import create_engine
+    # from sqlalchemy.orm import sessionmaker
+    # from utils.config import settings
+    # 
+    # engine = create_engine(settings.DATABASE_URL)
+    # SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    # 
+    # db = SessionLocal()
+    # try:
+    #     yield db
+    # finally:
+    #     db.close()
 
 
 async def init_db():
     """Initialize database tables"""
-    # Import all models to ensure they're registered
-    from models.user import User
-    from models.system import System
-    from models.task import Task
-    from models.progress import ProgressRecord
-    from models.notification import Notification
-    from models.whiteboard import WhiteboardItem
+    # For now, just print success message
+    print("✅ Mock database initialized successfully")
     
-    # Create all tables
-    Base.metadata.create_all(bind=engine)
-    print("✅ Database tables created successfully") 
+    # Uncomment when ready for real database:
+    # from sqlalchemy import create_engine
+    # from utils.config import settings
+    # 
+    # engine = create_engine(settings.DATABASE_URL)
+    # 
+    # # Import all models to ensure they're registered
+    # from models.user import User
+    # from models.system import System
+    # from models.task import Task
+    # from models.progress import ProgressRecord
+    # from models.notification import Notification
+    # from models.whiteboard import WhiteboardItem
+    # 
+    # # Create all tables
+    # Base.metadata.create_all(bind=engine)
+    # print("✅ Database tables created successfully") 

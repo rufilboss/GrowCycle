@@ -30,7 +30,7 @@ class ProgressRecord(Base):
     energy_level = Column(Integer, nullable=True)  # 1-5 scale
     
     # Additional data
-    metadata = Column(JSON, default={})  # Flexible additional data
+    meta_data = Column(JSON, default={})  # Flexible additional data (renamed from metadata)
     
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now())

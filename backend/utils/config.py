@@ -11,8 +11,8 @@ class Settings(BaseSettings):
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = True
     
-    # Database
-    DATABASE_URL: str = "postgresql://user:password@localhost/growcycle"
+    # Database - Using SQLite for development
+    DATABASE_URL: str = "sqlite:///./growcycle.db"
     
     # Security
     SECRET_KEY: str = "your-secret-key-here"
